@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Registration</title>
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr"
+    crossorigin="anonymous"
+  />
+</head>
+
+<body class="bg-light">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+      <a class="navbar-brand" href="#">User Registration</a>
+      <div class="navbar-nav ms-auto">
+        <a class="nav-link" href="login.html">Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- FORM -->
+  <div class="container mt-5">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="card shadow">
+          <div class="card-body">
+            <h2 class="card-title text-center mb-4">
+              Sign <span class="text-danger">Up</span>
+            </h2>
+
+            <form id="registerForm">
+              <div class="mb-3">
+                <label class="form-label">User Name</label>
+                <input type="text" id="username" class="form-control" required />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Email address</label>
+                <input type="email" id="email" class="form-control" required />
+                <div class="form-text">
+                  We'll never share your email with anyone else.
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" id="password" class="form-control" required />
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100">
+                Submit
+              </button>
+            </form>
+
+            <div id="message" class="mt-3 text-center fw-bold"></div>
+
+            <div class="text-center mt-2">
+              <a href="login.html">Already have an account? Login</a>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT -->
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const username = document.getElementById("username").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const messageDiv = document.getElementById("message");
+
+      messageDiv.textContent = "";
+      messageDiv.className = "mt-3 text-center fw-bold";
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/user/registration/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ username, email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          messageDiv.textContent = data.message || "Registration successful!";
+          messageDiv.classList.add("text-success");
+
+          document.getElementById("registerForm").reset();
+        } else {
+          messageDiv.textContent = data.message || "Registration failed!";
+          messageDiv.classList.add("text-danger");
+        }
+
+      } catch (error) {
+        messageDiv.textContent = "❌ Backend server is not running!";
+        messageDiv.classList.add("text-danger");
+        console.error(error);
+      }
+    });
+  </script>
+
+</body>
+</html>
